@@ -6,6 +6,8 @@ Fallback: synthetic random-walk data if the API is unreachable.
 Strategy logic:
 - Buy when RSI(14) < 30 (oversold)
 - Sell when RSI(14) > 70 (overbought)
+
+Requires: pip install requests
 """
 
 from typing import cast
@@ -103,16 +105,14 @@ class RSIMeanReversionStrategy(Strategy):
     def __init__(self) -> None:
         """Initialize strategy with warmup period for RSI calculation."""
         super().__init__()
-        self.warmup_period = 20
+        self.warmup_period = 30
 
     def on_bar(self, bar: Bar) -> None:
         """Generate buy/sell signals based on RSI levels."""
         symbol = bar.symbol
         close = np.asarray(
-            self.get_history(count=20, symbol=symbol, field="close"), dtype=float
+            self.get_history(count=30, symbol=symbol, field="close"), dtype=float
         )
-        if close.size < 15:
-            return
 
         rsi = np.asarray(ta.RSI(close, timeperiod=14, backend="rust"), dtype=float)
         if np.isnan(rsi[-1]):
@@ -158,6 +158,8 @@ def main() -> None:
     print(f"  Annualized Return: {metrics.annualized_return:.4f}")
     print(f"  Sharpe Ratio:      {metrics.sharpe_ratio:.4f}")
     print(f"  Max Drawdown:      {metrics.max_drawdown_pct:.2f}%")
+    # trade_count is not exposed as a named attribute on metrics;
+    # access it via the metrics DataFrame instead.
     trade_count = int(metrics_df.at["trade_count", "value"])
     print(f"  Trade Count:       {trade_count}")
     print(f"  Win Rate:          {metrics.win_rate:.2f}%")
