@@ -33,23 +33,6 @@ def _is_before_active_start(strategy: Any, timestamp: int) -> bool:
     return active_start_time is not None and timestamp < int(active_start_time)
 
 
-def _flush_deferred_target_value_orders(strategy: Any, event_symbol: str) -> None:
-    deferred_orders = getattr(strategy, "_deferred_target_value_orders", None)
-    if not deferred_orders:
-        return
-    remaining_orders = []
-    from .strategy_trading_api import order_target_value
-
-    for symbol, target_value, price, kwargs in deferred_orders:
-        if symbol == event_symbol:
-            order_target_value(strategy, target_value, symbol, price, **kwargs)
-        else:
-            remaining_orders.append((symbol, target_value, price, kwargs))
-    setattr(strategy, "_deferred_target_value_orders", remaining_orders)
-    strategy._check_order_events()
-    check_expiry_events(strategy)
-
-
 def on_bar_event(strategy: Any, bar: Bar, ctx: StrategyContext) -> None:
     """引擎调用的 Bar 回调 (Internal)."""
     ensure_framework_state(strategy)
@@ -83,12 +66,8 @@ def on_bar_event(strategy: Any, bar: Bar, ctx: StrategyContext) -> None:
         strategy._auto_configure_model()
 
     previous_price = strategy._last_prices.get(bar.symbol)
-    strategy.current_bar = bar
+    strategy.current_bar = None
     strategy.current_tick = None
-    if hasattr(strategy, "_update_incremental_indicators"):
-        strategy._update_incremental_indicators(bar)
-    strategy._last_prices[bar.symbol] = bar.close
-    strategy._bar_count += 1
 
     if _is_before_active_start(strategy, int(bar.timestamp)):
         return
@@ -96,8 +75,12 @@ def on_bar_event(strategy: Any, bar: Bar, ctx: StrategyContext) -> None:
     if current_pos != 0 and previous_price is not None and previous_price != bar.close:
         mark_portfolio_dirty(strategy)
     dispatch_time_hooks(strategy)
+    strategy.current_bar = bar
+    if hasattr(strategy, "_update_incremental_indicators"):
+        strategy._update_incremental_indicators(bar)
+    strategy._last_prices[bar.symbol] = bar.close
+    strategy._bar_count += 1
     dispatch_portfolio_update(strategy)
-    _flush_deferred_target_value_orders(strategy, bar.symbol)
 
     if strategy._bar_count < strategy.warmup_period:
         return
@@ -143,9 +126,8 @@ def on_tick_event(strategy: Any, tick: Tick, ctx: StrategyContext) -> None:
     strategy._check_order_events()
     check_expiry_events(strategy)
     previous_price = strategy._last_prices.get(tick.symbol)
-    strategy.current_tick = tick
     strategy.current_bar = None
-    strategy._last_prices[tick.symbol] = tick.price
+    strategy.current_tick = None
 
     if _is_before_active_start(strategy, int(tick.timestamp)):
         return
@@ -154,8 +136,9 @@ def on_tick_event(strategy: Any, tick: Tick, ctx: StrategyContext) -> None:
     if current_pos != 0 and previous_price is not None and previous_price != tick.price:
         mark_portfolio_dirty(strategy)
     dispatch_time_hooks(strategy)
+    strategy.current_tick = tick
+    strategy._last_prices[tick.symbol] = tick.price
     dispatch_portfolio_update(strategy)
-    _flush_deferred_target_value_orders(strategy, tick.symbol)
     call_user_callback(strategy, "on_tick", tick, payload=tick)
 
 
