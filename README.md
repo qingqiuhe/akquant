@@ -272,6 +272,25 @@ executions_by_strategy = result.executions_by_strategy() # 按策略归属聚合
   👉 <a href="https://akquant.akfamily.xyz/report_demo/">点击查看交互式报表示例 (Interactive Demo)</a>
 </p>
 
+## ETF 护盘信号回测示例
+
+`examples/60_etf_rescue_signal_backtest.py` 演示如何用 AKShare 拉取宽基 ETF 日线数据，并用 AKQuant 回测“成交量异常 + 市场方向 + ETF 份额变化”组合成的护盘信号策略。脚本会优先从上交所/深交所 ETF 规模接口获取历史基金份额，并在缺失时回退到行情换手率推导的份额代理。
+
+运行方式：
+
+```bash
+uv run python examples/60_etf_rescue_signal_backtest.py
+```
+
+脚本默认回测过去约 10 年，覆盖 `510050`、`510300`、`510500`、`159915`、`512100`、`588000` 等宽基 ETF，并在 `examples/output/etf_rescue_signal/` 下输出：
+
+*   `etf_rescue_nav.html`: 策略与 `510300` 买入持有的净值、回撤、年度收益对比图
+*   `etf_rescue_akquant_report.html`: AKQuant 交互式回测报告
+*   `etf_rescue_summary.json`: 核心绩效摘要
+*   `etf_rescue_signals.csv`: 每只 ETF 每日信号因子明细
+*   `etf_exchange_shares.csv`: 上交所/深交所 ETF 历史基金份额缓存
+*   `etf_rescue_trades.csv`: 逐笔交易记录
+
 ## 文档索引
 
 *   📖 **[核心特性与架构](docs/zh/index.md#核心特性)**: 了解 AKQuant 的设计理念与性能优势。

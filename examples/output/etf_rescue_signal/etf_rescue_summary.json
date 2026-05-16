@@ -1,0 +1,22 @@
+{
+  "start": "2016-05-16 00:00:00+08:00",
+  "end": "2026-05-14 00:00:00+08:00",
+  "final_equity": 1475630.7202597095,
+  "strategy_total_return": 0.47563072025970954,
+  "benchmark_total_return": 0.6016207455429352,
+  "excess_return": -0.12599002528322567,
+  "annualized_return": 0.039675401543346034,
+  "sharpe_ratio": 0.4636905123859553,
+  "max_drawdown_pct": 0.1915699410825837,
+  "trade_count": 82.0,
+  "high_signal_rows": 298,
+  "confirmed_signal_days": 51,
+  "share_factor_rows": 13193,
+  "share_factor_coverage": 0.9887581503410028,
+  "exchange_share_rows": 13333,
+  "share_data_sources": [
+    "sse",
+    "szse"
+  ],
+  "output_dir": "examples/output/etf_rescue_signal"
+}

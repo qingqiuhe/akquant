@@ -1,0 +1,2 @@
+start,end,final_equity,strategy_total_return,benchmark_total_return,excess_return,annualized_return,sharpe_ratio,max_drawdown_pct,trade_count,high_signal_rows,confirmed_signal_days,share_factor_rows,share_factor_coverage,exchange_share_rows,share_data_sources,output_dir
+2016-05-16 00:00:00+08:00,2026-05-14 00:00:00+08:00,1475630.7202597095,0.47563072025970954,0.6016207455429352,-0.12599002528322567,0.039675401543346034,0.4636905123859553,0.1915699410825837,82.0,298,51,13193,0.9887581503410028,13333,"['sse', 'szse']",examples/output/etf_rescue_signal

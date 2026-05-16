@@ -1,0 +1,2 @@
+start,end,final_equity,strategy_total_return,benchmark_total_return,excess_return,annualized_return,sharpe_ratio,max_drawdown_pct,trade_count,high_signal_rows,confirmed_signal_days,output_dir
+2023-01-03 00:00:00+08:00,2023-12-29 00:00:00+08:00,1015068.5552120382,0.01506855521203818,-0.11395289946821963,0.1290214546802578,0.015279431556414202,0.22752582798456952,0.09169213106330056,10.0,41,7,examples/output/etf_rescue_signal_smoke
